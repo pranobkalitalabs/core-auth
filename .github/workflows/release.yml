@@ -42,7 +42,7 @@ jobs:
         id: meta
         uses: docker/metadata-action@v5
         with:
-          images: pranobkalitalabs/core-auth-server
+          images: ${{ secrets.DOCKERHUB_USERNAME }}/core-auth-server
           tags: |
             type=ref,event=tag
             type=semver,pattern={{version}}
