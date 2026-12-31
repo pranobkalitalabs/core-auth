@@ -1,6 +1,7 @@
 # JitPack build configuration – https://jitpack.io/#pranobkalitalabs/core-auth
+# Uses the bundled Maven 3.9.9 wrapper (Spring Boot 4 requires Maven >= 3.6.3).
 # Integration tests need Docker (Testcontainers), which JitPack does not provide, so they are skipped here.
 jdk:
   - openjdk21
 install:
-  - mvn -B -ntp -DskipTests install
+  - ./mvnw -B -ntp -pl core-auth-starter -am -DskipTests install
