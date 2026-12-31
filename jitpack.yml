@@ -1,0 +1,6 @@
+# JitPack build configuration – https://jitpack.io/#pranobkalitalabs/core-auth
+# Integration tests need Docker (Testcontainers), which JitPack does not provide, so they are skipped here.
+jdk:
+  - openjdk21
+install:
+  - mvn -B -ntp -DskipTests install

@@ -1,0 +1,61 @@
+# core-auth-server configuration.
+# Every secret comes from the environment – nothing sensitive is committed here.
+# See ../.env.example for the full list of variables.
+
+spring:
+  application:
+    name: core-auth-server
+  datasource:
+    # Override with SPRING_DATASOURCE_URL / SPRING_DATASOURCE_USERNAME / SPRING_DATASOURCE_PASSWORD
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/core_auth}
+    username: ${SPRING_DATASOURCE_USERNAME:core_auth}
+    password: ${SPRING_DATASOURCE_PASSWORD:}
+  jpa:
+    open-in-view: false
+  flyway:
+    enabled: true
+  threads:
+    virtual:
+      enabled: true
+  # Google / GitHub login (optional). Enable by setting, for example:
+  #   SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_GOOGLE_CLIENTID / ..._CLIENTSECRET
+  #   SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_GITHUB_CLIENTID / ..._CLIENTSECRET
+
+server:
+  port: ${PORT:8080}
+  shutdown: graceful
+  forward-headers-strategy: framework
+
+core-auth:
+  jwt:
+    secret: ${CORE_AUTH_JWT_SECRET:}
+    issuer: ${CORE_AUTH_JWT_ISSUER:core-auth}
+    ttl: ${CORE_AUTH_JWT_TTL:1h}
+  oauth2:
+    success-redirect-uri: ${CORE_AUTH_OAUTH2_SUCCESS_REDIRECT_URI:/}
+    failure-redirect-uri: ${CORE_AUTH_OAUTH2_FAILURE_REDIRECT_URI:/}
+  public-paths:
+    - /actuator/health
+    - /actuator/health/**
+    - /actuator/info
+    - /swagger-ui.html
+    - /swagger-ui/**
+    - /v3/api-docs
+    - /v3/api-docs/**
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: never
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+  api-docs:
+    path: /v3/api-docs

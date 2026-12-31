@@ -1,0 +1,47 @@
+# Local stack: PostgreSQL 16 + core-auth-server
+#
+#   cp .env.example .env      # then fill in the secrets
+#   docker compose up --build
+#
+# Swagger UI: http://localhost:8080/swagger-ui.html   Health: http://localhost:8080/actuator/health
+
+name: core-auth
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-core_auth}
+      POSTGRES_USER: ${POSTGRES_USER:-core_auth}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env (see .env.example)}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - core-auth-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  core-auth-server:
+    image: pranobkalitalabs/core-auth-server:${CORE_AUTH_VERSION:-latest}
+    build:
+      context: .
+      dockerfile: core-auth-server/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-core_auth}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-core_auth}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env (see .env.example)}
+      CORE_AUTH_JWT_SECRET: ${CORE_AUTH_JWT_SECRET:?Set CORE_AUTH_JWT_SECRET in .env (see .env.example)}
+      CORE_AUTH_JWT_TTL: ${CORE_AUTH_JWT_TTL:-1h}
+    ports:
+      - "${SERVER_PORT:-8080}:8080"
+
+volumes:
+  core-auth-pgdata:
